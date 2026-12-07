@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tap\IdentityAccess\Infrastructure\Storage;
+namespace Tap\Shared\Infrastructure\Storage;
 
 use RuntimeException;
-use Tap\IdentityAccess\Application\Port\PhotoStorage;
+use Tap\Shared\Application\Port\PhotoStorage;
 use Tap\Shared\Domain\Exception\InvalidValue;
 
 /**
- * Fotos de perfil en disco privado (storage/app/private/photos), fuera de
- * la carpeta pública: solo se sirven con URL firmada (MediaController).
+ * Imágenes (fotos de usuarios y de productos) en disco privado
+ * (storage/app/private/photos), fuera de la carpeta pública: solo se sirven
+ * con URL firmada (MediaController / ProductMediaController).
  *
  * Seguridad de subida de archivos:
  *  - Se DECODIFICA y RE-CODIFICA la imagen con GD a WebP: elimina metadatos

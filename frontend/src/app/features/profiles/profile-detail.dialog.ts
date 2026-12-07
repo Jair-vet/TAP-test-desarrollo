@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { CanDirective } from '../../shared/directives/can.directive';
 import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 import { IconComponent } from '../../shared/ui/icon.component';
+import { AvatarComponent } from '../../shared/ui/states.component';
 import { ModalComponent, ModalFooterComponent } from '../../shared/ui/modal.component';
 import { actionMeta, sectionMeta } from '../../shared/utils/sections';
 import { ProfilesApi } from './profiles.api';
@@ -11,10 +12,11 @@ import { ProfilesApi } from './profiles.api';
 /**
  * Detalle del perfil (modal, como pide el examen): código, nombre, fecha de
  * creación y lista de secciones relacionadas, cada una con su color y acciones.
+ * Además muestra quiénes tienen el perfil, con su foto (si puedes ver usuarios).
  */
 @Component({
   selector: 'app-profile-detail-dialog',
-  imports: [ModalComponent, ModalFooterComponent, IconComponent, AppDatePipe, CanDirective],
+  imports: [ModalComponent, ModalFooterComponent, IconComponent, AppDatePipe, CanDirective, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal title="Detalle del perfil" [subtitle]="profile()?.name ?? 'Cargando…'" icon="shield-check">
@@ -60,6 +62,33 @@ import { ProfilesApi } from './profiles.api';
               </li>
             }
           </ul>
+
+          @if (p.users?.length) {
+            @let users = p.users ?? [];
+            <h4 class="mb-3 mt-6 flex items-center gap-2 text-sm font-semibold">
+              <app-icon name="users" [size]="16" /> Usuarios con este perfil
+              <span class="font-normal text-zinc-400">({{ p.users_count }})</span>
+            </h4>
+            <ul class="grid gap-2 sm:grid-cols-2">
+              @for (u of users; track u.id; let i = $index) {
+                <li class="flex items-center gap-3 rounded-xl border border-zinc-200 p-2.5 animate-fade-up dark:border-white/[0.07]" [style.animation-delay.ms]="i * 40">
+                  <app-avatar [src]="u.photo_url" [name]="u.name" [size]="38" />
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold">{{ u.name }}</p>
+                    <p class="truncate text-xs text-zinc-500">{{ u.email }}</p>
+                  </div>
+                  <span class="code-chip ml-auto shrink-0">{{ u.code }}</span>
+                </li>
+              }
+            </ul>
+            @if ((p.users_count ?? 0) > users.length) {
+              <p class="mt-2 text-xs text-zinc-500">y {{ (p.users_count ?? 0) - users.length }} más.</p>
+            }
+          } @else if (p.users_count === 0) {
+            <p class="mt-6 flex items-center gap-2 rounded-xl bg-zinc-50 px-4 py-3 text-sm text-zinc-500 dark:bg-white/[0.03]">
+              <app-icon name="users" [size]="16" /> Ningún usuario tiene este perfil todavía.
+            </p>
+          }
         </div>
       } @else {
         <div class="space-y-3"><div class="h-20 skeleton"></div><div class="h-28 skeleton"></div></div>

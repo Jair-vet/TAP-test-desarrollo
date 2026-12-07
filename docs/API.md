@@ -13,7 +13,7 @@ fuente `docs/openapi.yaml`). Colección Postman: `docs/postman/`.
 | POST | `/auth/refresh` | cookie | Renueva sesión (rota refresh token) |
 | POST | `/auth/logout` | — | Revoca JWT y refresh |
 | POST | `/auth/forgot-password` | público | Valida existencia y envía contraseña temporal |
-| GET | `/auth/me` | sesión | Usuario y permisos |
+| GET | `/auth/me` | sesión | Mi usuario, perfiles y permisos (pantalla **Mi perfil**) |
 | PUT | `/auth/password` | sesión | Cambiar contraseña (rota sesión) |
 | GET | `/auth/two-factor` | sesión | Estado 2FA |
 | POST | `/auth/two-factor/setup` | sesión | Semilla + QR |
@@ -22,11 +22,12 @@ fuente `docs/openapi.yaml`). Colección Postman: `docs/postman/`.
 | POST | `/auth/two-factor/recovery-codes` | sesión | Regenera códigos de respaldo |
 | GET | `/dashboard` | sesión | Contadores y actividad reciente |
 | GET | `/products` | products:view | Listado (search, page, per_page, sort, direction) |
-| POST | `/products` | products:create | Alta |
+| POST | `/products` (JSON o multipart) | products:create | Alta, con foto opcional (`photo`) |
 | GET | `/products/{id}` | products:view | Visualización |
-| PUT | `/products/{id}` | products:update | Edición |
+| PUT | `/products/{id}` (JSON) · POST + `_method=PUT` (multipart) | products:update | Edición; `photo` la cambia, `remove_photo: true` la quita |
 | DELETE | `/products/{id}` | products:delete | Eliminación |
 | GET | `/products/export?format=pdf\|xlsx` | products:export | Descarga |
+| GET | `/media/products/{id}/photo?f&exp&sig` | URL firmada | Foto del producto |
 | GET | `/users` | users:view | Listado |
 | POST | `/users` (multipart) | users:create | Alta con foto |
 | GET | `/users/{id}` | users:view | Detalle (teléfono, foto, perfiles) |
@@ -38,7 +39,7 @@ fuente `docs/openapi.yaml`). Colección Postman: `docs/postman/`.
 | GET | `/profiles` | profiles:view | Listado |
 | GET | `/profiles/options` | users:view | Lista para selects |
 | POST | `/profiles` | profiles:create | Alta |
-| GET | `/profiles/{id}` | profiles:view | Detalle (modal) |
+| GET | `/profiles/{id}` | profiles:view | Detalle (modal) con `users_count` y `users` (con foto; la lista solo si además tienes users:view) |
 | PUT | `/profiles/{id}` | profiles:update | Edición |
 | DELETE | `/profiles/{id}` | profiles:delete | Eliminación (409 si está asignado) |
 | GET | `/profiles/export?format=…` | profiles:export | Descarga |

@@ -24,6 +24,7 @@ import { UserDetail, UserSummary, UsersApi } from './users.api';
     PageHeaderComponent, EmptyStateComponent, TableSkeletonComponent, ExportMenuComponent, AvatarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'page-fill' },
   templateUrl: './users.page.html',
 })
 export class UsersPage {
@@ -40,7 +41,12 @@ export class UsersPage {
 
   create(): void {
     this.dialogs.open<UserDetail>(UserFormDialog, null, { size: 'lg' }).pipe(filter(Boolean)).subscribe((u) => {
-      this.toast.success('Usuario creado', `Se enviaron las credenciales a ${u.email}`);
+      this.toast.success('Usuario creado', `Se enviaron las credenciales a ${u.email}.`, {
+        code: u.code,
+        image: u.photo_url,
+        imageShape: 'circle',
+        action: { label: 'Ver usuario', run: () => this.detail(u) },
+      });
       this.list.reload();
     });
   }
@@ -50,7 +56,12 @@ export class UsersPage {
       .get(user.id)
       .pipe(switchMap((detail) => this.dialogs.open<UserDetail>(UserFormDialog, detail, { size: 'lg' })), filter(Boolean))
       .subscribe((u) => {
-        this.toast.success('Usuario actualizado', `${u.code} · ${u.name}`);
+        this.toast.success('Cambios guardados', u.name, {
+          code: u.code,
+          image: u.photo_url,
+          imageShape: 'circle',
+          action: { label: 'Ver usuario', run: () => this.detail(u) },
+        });
         if (u.id === this.store.user()?.id) this.store.patchUser({ name: u.name, email: u.email, photo_url: u.photo_url });
         this.list.reload();
       });
@@ -69,7 +80,11 @@ export class UsersPage {
         switchMap(() => this.api.delete(user.id)),
       )
       .subscribe(() => {
-        this.toast.success('Usuario eliminado', user.email);
+        this.toast.success('Usuario eliminado', `${user.name} (${user.email}). Sus sesiones se cerraron.`, {
+          code: user.code,
+          image: user.photo_url,
+          imageShape: 'circle',
+        });
         this.list.reload();
       });
   }

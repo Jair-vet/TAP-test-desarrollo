@@ -51,12 +51,20 @@ MongoDB no usa SQL, pero tiene su equivalente: **inyección de operadores** (`{"
 | 3. Adaptador Mongo | Filtros construidos como arreglos PHP tipados; IDs validados como ObjectId de 24 hex; la búsqueda **no usa expresiones regulares**: el texto se parte en palabras normalizadas que se comparan por igualdad contra el índice `search_tokens`; orden solo de una **lista blanca** | `ProductApiTest::test_orden_fuera_de_lista_blanca_y_busqueda_con_regex`, `SearchEngineTest` |
 | 4. Base de datos | Usuario `tap_app` sin privilegios fuera de su BD; `$jsonSchema` estricto; sin `$where`/JS | migración, `init-app-user.js` |
 
-## 5. Archivos subidos (foto de perfil)
+## 5. Archivos subidos (fotos de usuarios y de productos)
 
 Validación de tipo MIME real + extensión + dimensiones + tamaño (2 MB); la imagen se **decodifica y
 re-codifica** a WebP 512×512 con GD (elimina EXIF/GPS, scripts embebidos y archivos políglota); nombre
 aleatorio de 128 bits; almacenada **fuera** de la carpeta pública; servida solo con **URL firmada HMAC**
 con expiración y `Content-Security-Policy: default-src 'none'`. Rutas validadas contra *path traversal*.
+
+Las fotos de productos usan exactamente el mismo mecanismo (`Shared/Infrastructure/Storage`). La firma incluye
+el **tipo** de registro: una URL de foto de usuario no sirve para un producto ni al revés (probado en
+`ProductApiTest`). Al reemplazar o quitar una foto, el archivo anterior se borra solo después de guardar el
+cambio, y si el guardado falla se borra la nueva: no quedan archivos huérfanos.
+
+**Mínimo privilegio en el detalle del perfil:** la lista de usuarios que tienen un perfil (con nombre, correo y
+foto) solo se entrega a quien además puede ver usuarios (`users:view`); los demás solo ven el total.
 
 ## 6. Cabeceras y transporte
 
@@ -93,6 +101,21 @@ corregidos solo en 12.x/13.x. El examen exige Laravel 11, así que cada uno se m
 > `composer audit` muestra **5** entradas porque el aviso de CRLF en la regla `email` aparece dos veces
 > (una desde la base de avisos de Packagist, `PKSA-3r5d-mb8f-1qw9`, y otra desde GitHub, `CVE-2026-48019`).
 > Son los mismos 4 problemas de la tabla.
+
+**Avisos publicados en diciembre de 2026.** Entre el 27-nov y el 7-dic Laravel publicó 22 avisos más (todos
+corregidos solo en 12.x/13.x). El job `security` los detectó y frenó el pipeline, como debe. Se revisó cada uno:
+
+| Avisos | ¿Aplica? | Qué se hizo |
+|---|---|---|
+| GHSA-8h64-cpq2-9h2g — DoS con un JSON de ~600 KB (una llave enorme con miles de elementos agota CPU en `TrimStrings`) | **Sí** | Middleware **global** `LimitInputComplexity`, antes que los de Laravel: llaves ≤ 128 bytes, ≤ 5 000 valores, ≤ 16 niveles → 413 |
+| GHSA-cq3g-fj94-c8p3 — una llave vacía (`{"sections": {"": …}}`) se salta las reglas `campo.*` | **Sí** | `RejectNoSqlOperators` rechaza llaves vacías → 400 |
+| GHSA-cvfq-f547-rv2g — la regla `email` consume mucho CPU con dominios Unicode gigantes | **Sí** | `bail` + `max:150` antes de `email:strict` (el correo largo ni siquiera llega a la regla) |
+| GHSA-hxc4-wvjf-r59p — un campo de texto vacío "tapa" la foto durante la validación | **Sí** | La foto se toma solo de `validated()`; además `LocalPhotoStorage` vuelve a decodificar la imagen |
+| GHSA-559m (TrustProxies), GHSA-f3ph (`sometimes` anidado), GHSA-h2hg (`Rule::in` laxo), GHSA-5xc4 (Markdown cacheado), GHSA-c25c (exponentes en `gt`/`lt` entre campos) | No en la práctica | Proxies configurados explícitamente; `sometimes` solo de primer nivel; `per_page` exige entero antes de `in`; no se usa `withSecuredEncoding` y el nombre no admite símbolos de Markdown; solo se compara contra literales |
+| GHSA-ch34, GHSA-wwq3, GHSA-hmj2, GHSA-6pxv, GHSA-vfxr, GHSA-ww2c, GHSA-cgwv, GHSA-hv67, GHSA-9966, GHSA-gvpq, GHSA-v5ch, GHSA-6rv8, GHSA-h84h | No | Son de piezas que no se usan: `Rule::exists`/`unique`, MySQL, PostgreSQL, Eloquent, Sanctum, Broadcasting, JsonSchema, componentes dinámicos, URLs firmadas de Laravel/Storage, regla `decimal` |
+
+Las cuatro mitigaciones tienen su prueba en `tests/Feature/SecurityHardeningTest.php` (reproducen el ataque).
+Cada excepción quedó escrita con su razón en `backend/composer.json` (`config.audit.ignore`).
 
 **Angular 19** (también exigido por el examen) tiene 11 avisos que solo se corrigen en Angular 20+. Se revisó
 cada uno contra el código y **ninguno aplica** a esta app:

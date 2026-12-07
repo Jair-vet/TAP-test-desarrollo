@@ -7,7 +7,7 @@ namespace Tap\IdentityAccess\Infrastructure\Http\Resources;
 use DateTimeInterface;
 use Tap\IdentityAccess\Application\User\UserDetail;
 use Tap\IdentityAccess\Domain\User\User;
-use Tap\IdentityAccess\Infrastructure\Storage\MediaUrlSigner;
+use Tap\Shared\Infrastructure\Storage\MediaUrlSigner;
 
 /** Forma pública (JSON) de un usuario. Nunca expone hashes ni secretos. */
 final class UserPresenter

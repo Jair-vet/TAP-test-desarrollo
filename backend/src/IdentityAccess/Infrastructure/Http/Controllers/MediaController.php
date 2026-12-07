@@ -7,9 +7,9 @@ namespace Tap\IdentityAccess\Infrastructure\Http\Controllers;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Tap\IdentityAccess\Application\Port\PhotoStorage;
 use Tap\IdentityAccess\Domain\User\UserRepository;
-use Tap\IdentityAccess\Infrastructure\Storage\MediaUrlSigner;
+use Tap\Shared\Application\Port\PhotoStorage;
+use Tap\Shared\Infrastructure\Storage\MediaUrlSigner;
 use Throwable;
 
 /**

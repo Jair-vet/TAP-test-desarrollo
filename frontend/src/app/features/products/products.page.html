@@ -5,7 +5,7 @@
   </button>
 </app-page-header>
 
-<section class="card overflow-hidden animate-fade-up" style="animation-delay: 60ms">
+<section class="card table-card overflow-hidden animate-fade-up" style="animation-delay: 60ms">
   <div class="flex flex-col gap-3 border-b border-zinc-100 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.07]">
     <app-search-input [value]="list.search()" (valueChange)="list.setSearch($event)" placeholder="Buscar por código, nombre o marca…" />
     <div class="flex items-center gap-3 text-xs text-zinc-400">
@@ -17,7 +17,7 @@
     </div>
   </div>
 
-  <div class="table-wrap table-scroll" style="--table-offset: 24rem">
+  <div class="table-wrap table-scroll">
     <table class="table table-responsive">
       <thead>
         <tr>
@@ -38,8 +38,13 @@
               [attr.aria-label]="'Ver detalle de ' + p.name">
               <td data-label="Código"><span class="code-chip">{{ p.code }}</span></td>
               <td data-label="Producto">
-                <p class="font-medium text-zinc-900 dark:text-zinc-100">{{ p.name }}</p>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ p.brand }}</p>
+                <div class="flex items-center gap-3">
+                  <app-thumb [src]="p.photo_url" [alt]="'Foto de ' + p.name" [size]="40" />
+                  <div class="min-w-0">
+                    <p class="font-medium text-zinc-900 dark:text-zinc-100">{{ p.name }}</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ p.brand }}</p>
+                  </div>
+                </div>
               </td>
               <td data-label="Precio" class="font-semibold tabular-nums">{{ p.price | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</td>
               <td data-label="Creado" class="whitespace-nowrap tabular-nums text-zinc-600 dark:text-zinc-400">{{ p.created_at | appDate }}</td>

@@ -23,7 +23,7 @@ local y falla el CI. No depende de que alguien "se acuerde" de revisarlo.
 | k6: latencia de lecturas p95 / p99 | **12.8 ms / 16.2 ms** | 300 ms / 800 ms |
 | Lighthouse (login): rendimiento · accesibilidad · buenas prácticas | **100 · 100 · 96** | ≥ 90 |
 | Lighthouse: FCP · LCP · TBT · CLS | **0.2 s · 0.2 s · 0 ms · 0** | 1.8 s · 2.5 s · 200 ms · 0.1 |
-| Bundle inicial | 660 kB (128 kB comprimido) | 700 kB aviso / 1 MB error |
+| Bundle inicial | 657 kB (131 kB comprimido) | 700 kB aviso / 1 MB error |
 | Consultas con COLLSCAN | **0** (antes de esta regla había 27: ver §6) | 0 |
 
 Los reportes completos quedan en `reports/` (`k6-summary.json`, `lighthouse/*.html`) y el CI los sube como
@@ -97,6 +97,9 @@ documentos existentes en lotes de 500).
 | PHP | OPcache + JIT (`tracing`), sin revalidar archivos en producción | `docker/php/conf.d/app.ini` |
 | Web | gzip, archivos con hash cacheados 1 año (`immutable`) | `docker/nginx/default.conf` |
 | Angular | Rutas con carga diferida (lazy), `OnPush` + signals, búsqueda con debounce de 300 ms y cancelación de peticiones viejas (`switchMap`) | `app.routes.ts`, `ListController` |
+| Angular | Solo se registran los íconos que se usan (cada uno pesa ~2.8 kB en el bundle inicial) | `app.icons.ts` |
+| Angular | Un solo contenedor con scroll (`<main>`); los listados ocupan exactamente la pantalla y solo sus filas se desplazan: sin scroll doble ni alturas calculadas a mano | `shell.component.html`, `.page-fill` en `styles.css` |
+| Imágenes | Miniaturas con `loading="lazy"` y `decoding="async"`; fotos re-codificadas a WebP 512×512 y cacheadas 1 h (`immutable`, el nombre cambia con cada foto) | `ThumbComponent`, `LocalPhotoStorage` |
 
 ## 6. Problemas reales que encontraron estas reglas
 
@@ -105,6 +108,7 @@ documentos existentes en lotes de 500).
 | La búsqueda usaba `regex` sobre un texto (y `countDocuments` con esa regex) | COLLSCAN en cada búsqueda: crece lineal con los datos | Motor de búsqueda por prefijos con índice multikey (§4) |
 | Ordenar por precio, nombre, marca, correo, código… usaba índices de un solo campo, pero el orden real es `{campo, _id}` | COLLSCAN + ordenamiento en memoria (MongoDB aborta a los 100 MB) | Índices compuestos `{campo, _id}`; los campos únicos se ordenan con su índice único |
 | `throttle:api` corría **antes** de la autenticación JWT (Laravel reordena middlewares por prioridad) | El límite de 120/min se aplicaba por IP: toda una oficina compartía el cupo | `AuthenticateJwt` implementa `AuthenticatesRequests` → corre antes del límite; prueba `RateLimitTest` |
+| Al agregar íconos nuevos el bundle inicial pasó de 660 a 712 kB y rebasó el presupuesto de 700 kB (aviso de `ng build`) | Más JavaScript que descargar y ejecutar antes de pintar la primera pantalla | Se quitaron 17 íconos registrados que no se usaban: 657 kB |
 
 ## 7. Cómo escalar a futuro
 

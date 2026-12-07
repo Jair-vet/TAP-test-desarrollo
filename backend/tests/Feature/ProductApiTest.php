@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Illuminate\Http\UploadedFile;
+
 final class ProductApiTest extends ApiTestCase
 {
     public function test_crud_completo_con_codigo_automatico_y_bitacora(): void
@@ -99,5 +101,63 @@ final class ProductApiTest extends ApiTestCase
 
         $this->withToken($token)->getJson('/api/v1/products?sort=password')->assertStatus(422);
         $this->withToken($token)->getJson('/api/v1/products?search=' . urlencode('.*(a+)+$'))->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_foto_opcional_del_producto_alta_cambio_y_quitar(): void
+    {
+        $this->admin();
+        $token = $this->tokenFor('admin@tap.test');
+
+        // Sin foto (JSON) sigue funcionando
+        $this->withToken($token)->postJson('/api/v1/products', ['name' => 'Sin foto', 'brand' => 'Marca', 'price' => 10])
+            ->assertCreated()->assertJsonPath('data.photo_url', null);
+
+        // Con foto (multipart): se sirve por URL firmada como WebP
+        $created = $this->withToken($token)->post('/api/v1/products', [
+            'name' => 'Casco', 'brand' => '3M', 'price' => '120',
+            'photo' => UploadedFile::fake()->image('casco.png', 200, 160),
+        ], ['Accept' => 'application/json'])->assertCreated();
+        $id = (string) $created->json('data.id');
+        $url = (string) $created->json('data.photo_url');
+        self::assertStringStartsWith("/api/v1/media/products/{$id}/photo?f=", $url);
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+
+        // Una firma de producto no sirve para la ruta de usuarios (ni manipulada)
+        $this->get(str_replace('/media/products/', '/media/users/', $url))->assertNotFound();
+        $this->get($url . '0')->assertNotFound();
+
+        // Cambiar la foto (multipart + _method=PUT): URL nueva y la vieja deja de servir
+        $changed = $this->withToken($token)->post("/api/v1/products/{$id}", [
+            '_method' => 'PUT', 'name' => 'Casco', 'brand' => '3M', 'price' => '120',
+            'photo' => UploadedFile::fake()->image('casco2.jpg', 300, 300),
+        ], ['Accept' => 'application/json'])->assertOk();
+        $newUrl = (string) $changed->json('data.photo_url');
+        self::assertNotSame($url, $newUrl);
+        $this->get($url)->assertNotFound();
+
+        // Quitar la foto
+        $this->withToken($token)->putJson("/api/v1/products/{$id}", ['name' => 'Casco', 'brand' => '3M', 'price' => 120, 'remove_photo' => true])
+            ->assertOk()->assertJsonPath('data.photo_url', null);
+        $this->get($newUrl)->assertNotFound();
+
+        // La bitácora registra el cambio de foto
+        $audit = $this->withToken($token)->getJson("/api/v1/audit-logs?entity_type=product&entity_id={$id}&event=updated")->assertOk();
+        self::assertSame(2, $audit->json('meta.total'));
+    }
+
+    public function test_la_foto_del_producto_se_valida(): void
+    {
+        $this->admin();
+        $token = $this->tokenFor('admin@tap.test');
+
+        $this->withToken($token)->post('/api/v1/products', [
+            'name' => 'Casco', 'brand' => '3M', 'price' => '120',
+            'photo' => UploadedFile::fake()->create('foto.png', 10, 'text/plain'),
+        ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors('photo');
+
+        $this->withToken($token)->post('/api/v1/products', [
+            'name' => 'Casco', 'brand' => '3M', 'price' => '120',
+            'photo' => UploadedFile::fake()->image('mini.png', 20, 20),
+        ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonValidationErrors('photo');
     }
 }

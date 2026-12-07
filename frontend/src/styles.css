@@ -153,14 +153,34 @@
     @apply border-red-400 focus:border-red-500 focus:ring-red-500/15 dark:border-red-500/60;
   }
   .hint { @apply mt-1.5 text-xs text-zinc-500 dark:text-zinc-400; }
+  /* Select con el mismo look que .input, sin la flecha nativa. Uso: class="input select" */
+  .select {
+    @apply cursor-pointer appearance-none pr-10 font-medium text-zinc-700 dark:text-zinc-200;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.85rem center;
+    background-repeat: no-repeat;
+  }
+  .select.is-active { @apply border-brand-400 bg-brand-50/60 text-zinc-900 dark:border-brand-400/60 dark:bg-brand-400/10 dark:text-white; }
+  .select option { @apply bg-white text-zinc-900 dark:bg-ink-850 dark:text-zinc-100; }
   .error-text { @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 animate-fade-in; }
 
   /* ----------------------------------------------------------- Tablas */
   .table-wrap { @apply overflow-x-auto; }
-  /* Altura acorde a la pantalla con scroll interno (encabezado fijo). En móvil crece natural. */
+  /*
+   * Listados que ocupan exactamente la pantalla (≥ md): el encabezado de la app,
+   * el título, la barra de búsqueda/filtros y la paginación quedan FIJOS y solo
+   * las filas hacen scroll (con el encabezado de columnas pegado arriba).
+   * Sin alturas calculadas a mano: es una cadena de flex de altura completa
+   *   shell (h-dvh) → main → .page-fill → .table-card → .table-scroll
+   * En móvil todo fluye normal y la página hace scroll completa.
+   */
   @media (min-width: 768px) {
+    .fill-root { height: 100%; }
+    .page-fill { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+    .table-card { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
     .table-scroll {
-      max-height: max(18rem, calc(100dvh - var(--table-offset, 19.5rem)));
+      flex: 1 1 auto;
+      min-height: 14rem;
       overflow: auto;
       overscroll-behavior: contain;
     }

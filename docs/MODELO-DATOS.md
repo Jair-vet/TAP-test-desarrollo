@@ -32,12 +32,15 @@ Código: adaptadores en `backend/src/*/Infrastructure/Persistence/Mongo*Reposito
   "name": "Casco de seguridad clase E",
   "brand": "3M",
   "price": { "$numberDecimal": "289.90" },
+  "photo_path": "photos/3f/3fa1c0…e2.webp",
   "search_tokens": ["p", "pr", "prd", "0", "00", "…", "000001", "c", "ca", "cas", "casc", "casco", "…", "3", "3m"],
   "created_at": "2026-11-15T07:20:38.542Z",
   "updated_at": "2026-11-15T07:20:38.542Z"
 }
 ```
 - `price` en **Decimal128**: 999.99 se guarda exacto; se ordena numéricamente.
+- `photo_path` (opcional): ruta interna del WebP en disco privado; nunca sale en la API (se entrega una URL firmada).
+  El validador exige el patrón `^photos/[a-f0-9]{2}/[a-f0-9]{32}\.webp$` o `null`.
 - `search_tokens`: **buscador**. Prefijos normalizados (minúsculas, **sin acentos**) de código, nombre y marca, con
   índice multikey: buscar "dielec" encuentra "dieléctricas" con un `IXSCAN`. Ver `docs/RENDIMIENTO.md` §4.
 - Validador: `code` con patrón `^PRD-[0-9]{6,}$`, `name`/`brand` obligatorios con longitud, `price` tipo `decimal`.

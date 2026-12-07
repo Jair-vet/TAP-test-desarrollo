@@ -46,7 +46,7 @@
 | JWT (EdDSA) | `Infrastructure/Security/EdDsaJwtTokenService.php`, `JwtKeyStore.php` |
 | Middleware JWT / permisos / cuenta lista | `Infrastructure/Http/Middleware/*.php` |
 | Cookie del refresh token | `Infrastructure/Http/RefreshCookie.php` |
-| Fotos (re-codificación WebP) y URL firmadas | `Infrastructure/Storage/LocalPhotoStorage.php`, `MediaUrlSigner.php` |
+| Fotos (re-codificación WebP) y URL firmadas, de usuarios y productos | `src/Shared/Infrastructure/Storage/LocalPhotoStorage.php`, `MediaUrlSigner.php` |
 | Correo de credenciales (en cola, cifrado) | `Infrastructure/Mail/*.php` |
 
 **Bitácora** — `src/Audit/` (`Application/AuditService.php`, `Domain/ChangeSet.php` calcula las diferencias).
@@ -149,7 +149,23 @@ Laravel, así que no hay cambios de código. Para otro proveedor sin SMTP: otra 
 `CredentialsNotifier`.
 
 ### …guardar fotos en S3
-`S3PhotoStorage implements PhotoStorage` + una línea en `HexagonalServiceProvider`.
+`S3PhotoStorage implements PhotoStorage` (puerto en `Shared/Application/Port/PhotoStorage.php`) + una línea en
+`HexagonalServiceProvider`. Sirve igual para fotos de usuarios y de productos.
+
+### …agregar una foto a otro registro (ej. perfiles)
+Mismo patrón que productos: campo `photoPath` + `changePhoto()` en la entidad, `PhotoStorage` en el servicio,
+regla `photo` en el FormRequest, `photo_path` en el repositorio y su validador, una ruta firmada (ver
+`ProductMediaController` y `MediaUrlSigner::productPhotoUrl()`). En Angular: `<app-image-picker>` en el formulario
+y `<app-thumb>` en la tabla.
+
+### …agregar una pantalla de listado nueva
+Ruta con `data: { fill: true }` en `app.routes.ts`, `host: { class: 'page-fill' }` en el componente y la tabla
+dentro de `<section class="card table-card">` → `<div class="table-wrap table-scroll">`. Con eso el header, los
+filtros y la paginación quedan fijos y solo las filas hacen scroll (en móvil fluye normal).
+
+### …mostrar una notificación con más contexto
+`toast.success('Producto creado', nombre, { code, image, imageShape: 'square', action: { label: 'Ver', run } })`
+(`core/ui/toast.service.ts`). Se pausa con el mouse encima; los errores duran más.
 
 ### …cambiar el formato de fecha
 Frontend: `shared/pipes/app-date.pipe.ts`. PDF/Excel: `TabularFileExporter::cell()`; zona horaria con

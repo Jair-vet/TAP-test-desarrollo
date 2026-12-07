@@ -66,6 +66,7 @@ final class MongoProductRepository implements ProductRepository
                 'name' => $product->name(),
                 'brand' => $product->brand(),
                 'price' => new Decimal128($product->price()->amount()),
+                'photo_path' => $product->photoPath(),
                 // Motor de búsqueda: prefijos de código, nombre y marca (índice multikey)
                 'search_tokens' => Mongo::searchTokens($product->code()->value(), $product->name(), $product->brand()),
                 'created_at' => Mongo::date($product->createdAt()),
@@ -136,6 +137,7 @@ final class MongoProductRepository implements ProductRepository
             Price::from((string) $doc['price']),
             Mongo::toDate($doc['created_at']) ?? new \DateTimeImmutable(),
             Mongo::toDate($doc['updated_at'] ?? null) ?? Mongo::toDate($doc['created_at']) ?? new \DateTimeImmutable(),
+            isset($doc['photo_path']) && is_string($doc['photo_path']) ? $doc['photo_path'] : null,
         );
     }
 

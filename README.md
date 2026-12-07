@@ -65,9 +65,9 @@ Para apagar: `make down` (conserva los datos). Para empezar de cero: `make reset
 | Quiero revisar… | Comando o lugar | Qué debe pasar |
 |---|---|---|
 | Todo el pipeline, como en GitHub Actions | `make ci` | Construye imágenes, levanta el stack y corre backend, frontend, Postman, rendimiento y auditoría. Termina con `✔ CI local completo` |
-| Backend: PSR-12 + análisis estático + pruebas | `make test-back` | Pint sin cambios, Larastan `[OK] No errors`, PHPUnit **77 pruebas (1 188 aserciones) en verde**, incluidas las reglas de escalabilidad (0 COLLSCAN, sin N+1, límite por usuario) |
-| Frontend: convenciones Angular + pruebas + build | `make test-front` | ESLint `All files pass linting`, Karma **54 pruebas en verde**, build de producción |
-| API documentada en Postman (automático) | `make test-api` | Newman corre la colección: **44 peticiones, 87 aserciones, 0 fallos**; reporte en `reports/newman.xml` |
+| Backend: PSR-12 + análisis estático + pruebas | `make test-back` | Pint sin cambios, Larastan `[OK] No errors`, PHPUnit **88 pruebas (1 249 aserciones) en verde**, incluidas las reglas de escalabilidad (0 COLLSCAN, sin N+1, límite por usuario) |
+| Frontend: convenciones Angular + pruebas + build | `make test-front` | ESLint `All files pass linting`, Karma **65 pruebas en verde**, build de producción |
+| API documentada en Postman (automático) | `make test-api` | Newman corre la colección: **49 peticiones, 98 aserciones, 0 fallos**; reporte en `reports/newman.xml` |
 | Rendimiento (presupuestos) | `make test-perf` | k6: **0 % errores, p95 ≈ 13 ms** (presupuesto 300 ms) · Lighthouse: **100 rendimiento, 100 accesibilidad, 96 buenas prácticas**. Ver [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md) |
 | Dependencias | `make audit` | `composer audit` y `audit-ci` sin avisos nuevos (los de Laravel 11 / Angular 19 están revisados y justificados) |
 | Buscador | Cualquier tabla → escribe `dielec`, `casco 3m` o un código | Encuentra por inicio de palabra, sin acentos ni mayúsculas, usando un índice (ver [RENDIMIENTO.md §4](docs/RENDIMIENTO.md)) |
@@ -118,17 +118,18 @@ Guion de la demostración: [docs/DEMO.md](docs/DEMO.md).
 | Git | Repositorio en esta carpeta, rama `feature/prueba-tecnica-tap` |
 | Postman o Swagger | **Ambos**: Swagger UI en `/docs/` (`docs/openapi.yaml`) y colección de Postman con ejemplos y pruebas automáticas |
 | PSR-12 / convenciones Angular | Laravel **Pint** (preset PSR-12) + **Larastan** nivel 6 · **angular-eslint** |
-| Consulta de productos (tabla, PDF, Excel, acciones por permiso) | `features/products/` · `GET /products`, `/products/export?format=pdf\|xlsx` |
+| Consulta de productos (tabla, PDF, Excel, acciones por permiso) | `features/products/` · `GET /products`, `/products/export?format=pdf\|xlsx` · extra: foto opcional del producto (miniatura en la tabla y en el detalle) |
 | Alta de productos (código automático, precio ≤ 3 dígitos, fecha automática) | `Catalog/Domain/Product.php`, `Price.php` · `POST /products` |
 | Consulta/alta de usuarios (foto obligatoria, correo único, teléfono con código de país) | `features/users/` · `IdentityAccess/…/UserService.php` |
 | Detalle de usuario (usuario, nombre, teléfono, foto, perfiles) | Modal `user-detail.dialog.ts` · `GET /users/{id}` |
-| Perfiles (tabla, PDF/Excel, detalle en modal con secciones) | `features/profiles/` · `GET /profiles/{id}` |
+| Perfiles (tabla, PDF/Excel, detalle en modal con secciones) | `features/profiles/` · `GET /profiles/{id}` · extra: el detalle muestra los usuarios con ese perfil, con su foto |
 | Login / Logout | `POST /auth/login`, `POST /auth/logout` (+ 2FA y refresh) |
 | Recuperación: validar existencia + enviar credenciales | `POST /auth/forgot-password` → 404 si no existe; contraseña temporal al correo registrado |
 | Accesos solo a secciones del perfil | Backend: middleware `permission:{sección},{acción}` · Frontend: guards + `*appCan` |
 | Cifrado de contraseñas y validaciones | **Argon2id** · FormRequests + Value Objects del dominio + validación en Angular |
 | Bitácora (información anterior vs actual) | Colección `audit_logs` con `before`/`after`/`changes` · pantalla **Bitácora** con comparación |
-| Extras: CI/CD y pruebas | GitHub Actions: CI (`ci.yml`, 5 jobs) + CD (`cd.yml`, imágenes multi-arquitectura en ghcr.io) · **77 PHPUnit** + **54 Jasmine** + **87 aserciones Postman** + k6 + Lighthouse ([CI-CD.md](docs/CI-CD.md)) |
+| Extras: CI/CD y pruebas | GitHub Actions: CI (`ci.yml`, 5 jobs) + CD (`cd.yml`, imágenes multi-arquitectura en ghcr.io) · **88 PHPUnit** + **65 Jasmine** + **98 aserciones Postman** + k6 + Lighthouse ([CI-CD.md](docs/CI-CD.md)) |
+| Extras: experiencia de uso | Panel **Mi perfil** (clic en tu usuario del header), notificaciones con el código y la foto del registro y botón *Ver*, selector de imagen con *Cambiar* / *Quitar*, tema claro/oscuro en todo el layout |
 | Extras: buscador y rendimiento | Motor de búsqueda por prefijos con índice en MongoDB · métricas `Server-Timing` · reglas de escalabilidad y presupuestos automáticos ([RENDIMIENTO.md](docs/RENDIMIENTO.md)) |
 | URL del sistema funcionando | http://localhost:8080 (servidor local, permitido por el examen); opcional `make public` para una URL HTTPS temporal |
 

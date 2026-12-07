@@ -27,6 +27,7 @@ import { Profile, ProfilesApi } from './profiles.api';
     PageHeaderComponent, EmptyStateComponent, TableSkeletonComponent, ExportMenuComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'page-fill' },
   templateUrl: './profiles.page.html',
 })
 export class ProfilesPage {
@@ -72,7 +73,7 @@ export class ProfilesPage {
   }
 
   private saved(title: string, profile: Profile): void {
-    this.toast.success(title, `${profile.code} · ${profile.name}`);
+    this.toast.success(title, profile.name, { code: profile.code });
     this.usersApi.invalidateProfileOptions();
     this.list.reload();
   }

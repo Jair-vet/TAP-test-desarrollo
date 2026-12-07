@@ -41,27 +41,36 @@ export const routes: Routes = [
       },
       {
         path: 'productos',
+        data: { fill: true }, // listado: ocupa el alto de la pantalla y solo las filas hacen scroll
         title: 'Productos · TAP',
         canActivate: [permissionGuard('products')],
         loadComponent: () => import('./features/products/products.page').then((m) => m.ProductsPage),
       },
       {
         path: 'usuarios',
+        data: { fill: true }, // listado: ocupa el alto de la pantalla y solo las filas hacen scroll
         title: 'Usuarios · TAP',
         canActivate: [permissionGuard('users')],
         loadComponent: () => import('./features/users/users.page').then((m) => m.UsersPage),
       },
       {
         path: 'perfiles',
+        data: { fill: true }, // listado: ocupa el alto de la pantalla y solo las filas hacen scroll
         title: 'Perfiles · TAP',
         canActivate: [permissionGuard('profiles')],
         loadComponent: () => import('./features/profiles/profiles.page').then((m) => m.ProfilesPage),
       },
       {
         path: 'bitacora',
+        data: { fill: true }, // listado: ocupa el alto de la pantalla y solo las filas hacen scroll
         title: 'Bitácora · TAP',
         canActivate: [permissionGuard('audit')],
         loadComponent: () => import('./features/audit/audit.page').then((m) => m.AuditPage),
+      },
+      {
+        path: 'cuenta/perfil',
+        title: 'Mi perfil · TAP',
+        loadComponent: () => import('./features/account/profile.page').then((m) => m.ProfilePage),
       },
       {
         path: 'cuenta/seguridad',

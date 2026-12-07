@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DialogService } from '../../core/ui/dialog.service';
 import { CanDirective } from '../../shared/directives/can.directive';
@@ -25,25 +25,43 @@ import { eventTone } from './audit.tones';
     PageHeaderComponent, EmptyStateComponent, TableSkeletonComponent, ExportMenuComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'page-fill' },
   template: `
     <app-page-header eyebrow="Auditoría" title="Bitácora de cambios" subtitle="Quién cambió qué, cuándo y desde dónde; con la información anterior y la actual.">
       <app-export-menu *appCan="'audit:export'" resource="audit-logs" [params]="list.params()" />
     </app-page-header>
 
-    <section class="card overflow-hidden animate-fade-up" style="animation-delay: 60ms">
+    <section class="card table-card overflow-hidden animate-fade-up" style="animation-delay: 60ms">
+      <!-- Buscador + filtros: una sola fila en escritorio, apilados en móvil -->
       <div class="flex flex-col gap-3 border-b border-zinc-100 p-4 lg:flex-row lg:items-center dark:border-white/[0.07]">
-        <app-search-input [value]="list.search()" (valueChange)="list.setSearch($event)" placeholder="Buscar por código, usuario o correo…" />
-        <div class="grid gap-2 sm:grid-cols-2 lg:flex">
-          <select class="input h-11 lg:w-48" aria-label="Filtrar por registro" (change)="list.setFilter('entity_type', $any($event.target).value)">
-            <option value="">Todos los registros</option>
-            @for (e of catalog()?.entities ?? []; track e.key) { <option [value]="e.key">{{ e.label }}</option> }
-          </select>
-          <select class="input h-11 lg:w-56" aria-label="Filtrar por evento" (change)="list.setFilter('event', $any($event.target).value)">
-            <option value="">Todos los eventos</option>
-            @for (e of catalog()?.events ?? []; track e.key) { <option [value]="e.key">{{ e.label }}</option> }
-          </select>
+        <app-search-input class="min-w-0 lg:flex-1 lg:max-w-md" [fill]="true" [value]="list.search()" (valueChange)="list.setSearch($event)"
+          placeholder="Buscar por código, usuario o correo…" />
+        <div class="grid gap-2 sm:grid-cols-2 lg:flex lg:items-center">
+          <label class="relative block">
+            <span class="sr-only">Filtrar por registro</span>
+            <app-icon name="layers" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <select class="input select h-11 pl-10 lg:w-52" [class.is-active]="!!entityFilter()"
+              [value]="entityFilter()" (change)="list.setFilter('entity_type', $any($event.target).value)">
+              <option value="">Todos los registros</option>
+              @for (e of catalog()?.entities ?? []; track e.key) { <option [value]="e.key">{{ e.label }}</option> }
+            </select>
+          </label>
+          <label class="relative block">
+            <span class="sr-only">Filtrar por evento</span>
+            <app-icon name="funnel" [size]="16" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <select class="input select h-11 pl-10 lg:w-60" [class.is-active]="!!eventFilter()"
+              [value]="eventFilter()" (change)="list.setFilter('event', $any($event.target).value)">
+              <option value="">Todos los eventos</option>
+              @for (e of catalog()?.events ?? []; track e.key) { <option [value]="e.key">{{ e.label }}</option> }
+            </select>
+          </label>
+          @if (hasFilters()) {
+            <button type="button" class="btn btn-ghost h-11 animate-fade-in sm:col-span-2 lg:col-span-1" (click)="clearFilters()">
+              <app-icon name="x" [size]="15" /> Limpiar filtros
+            </button>
+          }
         </div>
-        <div class="text-xs text-zinc-400 lg:ml-auto">
+        <div class="whitespace-nowrap text-xs text-zinc-400 lg:ml-auto">
           @if (list.loading()) {
             <span class="flex items-center gap-2 animate-fade-in"><app-icon name="loader" [size]="14" class="animate-spin" /> Cargando…</span>
           } @else if (list.meta()) {
@@ -52,8 +70,8 @@ import { eventTone } from './audit.tones';
         </div>
       </div>
 
-      <!-- Altura acorde a la pantalla: la tabla hace scroll por dentro con el encabezado fijo -->
-      <div class="table-wrap table-scroll" style="--table-offset: 23rem">
+      <!-- Solo las filas hacen scroll (≥ md): encabezado, filtros y paginación quedan fijos -->
+      <div class="table-wrap table-scroll">
         <table class="table table-responsive">
           <thead>
             <tr>
@@ -109,6 +127,15 @@ export class AuditPage {
   protected readonly catalog = toSignal(this.api.catalog$);
   protected readonly list = createListController((p) => this.api.list(p), { perPage: 25 });
   protected readonly tone = eventTone;
+
+  protected readonly entityFilter = computed(() => this.list.filters()['entity_type'] ?? '');
+  protected readonly eventFilter = computed(() => this.list.filters()['event'] ?? '');
+  protected readonly hasFilters = computed(() => !!this.entityFilter() || !!this.eventFilter());
+
+  clearFilters(): void {
+    this.list.setFilter('entity_type', null);
+    this.list.setFilter('event', null);
+  }
 
   open(entry: AuditSummary): void {
     this.dialogs.view(AuditDetailDialog, entry.id, 'xl');

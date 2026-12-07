@@ -1,7 +1,7 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { AuthStore } from '../core/auth/auth.store';
@@ -24,11 +24,16 @@ const NAV_STEP = 48;
 /**
  * Layout principal: barra lateral (solo con las secciones permitidas por el
  * perfil) con indicador animado, barra superior con título de la sección,
- * usuario, tema y salir; y el <router-outlet>. En móvil el menú es un cajón.
+ * usuario (→ Mi perfil), tema y salir; y el <router-outlet>. En móvil el menú es
+ * un cajón.
+ *
+ * Scroll: la barra lateral y el header son fijos y solo <main> hace scroll. Las
+ * rutas con `data: { fill: true }` (listados) ocupan exactamente el alto
+ * disponible y solo sus filas se desplazan (ver .page-fill en styles.css).
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, IconComponent, AvatarComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, AvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.component.html',
 })
@@ -70,12 +75,12 @@ export class ShellComponent {
   protected readonly indicatorOffset = computed(() => Math.max(0, this.activeIndex()) * NAV_STEP);
 
   /** Título de la sección actual (sale del `title` de la ruta hija: "Productos · TAP") */
-  protected readonly pageTitle = computed(() => {
-    this.url();
-    let snapshot = this.router.routerState.snapshot.root;
-    while (snapshot.firstChild) snapshot = snapshot.firstChild;
-    return (snapshot.title ?? 'Inicio').split(' · ')[0];
-  });
+  protected readonly pageTitle = computed(() => (this.leafRoute().title ?? 'Inicio').split(' · ')[0]);
+
+  /** ¿La página ocupa exactamente el alto disponible? (listados con tabla) */
+  protected readonly fill = computed(() => this.leafRoute().data['fill'] === true);
+
+  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
 
   protected readonly isMobile = toSignal(
     inject(BreakpointObserver).observe('(max-width: 1023px)').pipe(map((r) => r.matches)),
@@ -84,7 +89,23 @@ export class ShellComponent {
   protected readonly drawerOpen = signal(false);
 
   constructor() {
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.drawerOpen.set(false));
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe((e) => {
+      this.drawerOpen.set(false);
+      // Al cambiar de sección se vuelve arriba (el scroll vive en <main>, no en la ventana).
+      // Si solo cambian los query params (búsqueda, página, orden) se conserva la posición.
+      const path = (e as NavigationEnd).urlAfterRedirects.split('?')[0];
+      if (path !== this.lastPath) this.scroller().nativeElement.scrollTo({ top: 0 });
+      this.lastPath = path;
+    });
+  }
+
+  private lastPath = this.router.url.split('?')[0];
+
+  private leafRoute() {
+    this.url();
+    let snapshot = this.router.routerState.snapshot.root;
+    while (snapshot.firstChild) snapshot = snapshot.firstChild;
+    return snapshot;
   }
 
   logout(): void {
