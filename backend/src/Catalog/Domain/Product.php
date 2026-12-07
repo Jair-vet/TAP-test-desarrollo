@@ -11,6 +11,7 @@ use Tap\Shared\Domain\ValueObject\EntityCode;
 /**
  * Agregado Producto. Protege sus invariantes: nombre y marca obligatorios,
  * precio válido, código inmutable y fecha de creación automática.
+ * La foto es opcional (ruta del archivo ya procesado por PhotoStorage).
  */
 final class Product
 {
@@ -24,18 +25,19 @@ final class Product
         private Price $price,
         private readonly DateTimeImmutable $createdAt,
         private DateTimeImmutable $updatedAt,
+        private ?string $photoPath = null,
     ) {
     }
 
-    public static function create(string $id, EntityCode $code, string $name, string $brand, Price $price, DateTimeImmutable $now): self
+    public static function create(string $id, EntityCode $code, string $name, string $brand, Price $price, DateTimeImmutable $now, ?string $photoPath = null): self
     {
-        return new self($id, $code, self::cleanName($name), self::cleanBrand($brand), $price, $now, $now);
+        return new self($id, $code, self::cleanName($name), self::cleanBrand($brand), $price, $now, $now, $photoPath);
     }
 
     /** Reconstruye desde persistencia (no vuelve a validar datos ya guardados). */
-    public static function restore(string $id, EntityCode $code, string $name, string $brand, Price $price, DateTimeImmutable $createdAt, DateTimeImmutable $updatedAt): self
+    public static function restore(string $id, EntityCode $code, string $name, string $brand, Price $price, DateTimeImmutable $createdAt, DateTimeImmutable $updatedAt, ?string $photoPath = null): self
     {
-        return new self($id, $code, $name, $brand, $price, $createdAt, $updatedAt);
+        return new self($id, $code, $name, $brand, $price, $createdAt, $updatedAt, $photoPath);
     }
 
     public function update(string $name, string $brand, Price $price, DateTimeImmutable $now): void
@@ -46,10 +48,17 @@ final class Product
         $this->updatedAt = $now;
     }
 
+    /** Pone, cambia (ruta nueva) o quita (null) la foto del producto. */
+    public function changePhoto(?string $photoPath, DateTimeImmutable $now): void
+    {
+        $this->photoPath = $photoPath;
+        $this->updatedAt = $now;
+    }
+
     /**
      * Foto del estado para la bitácora (antes/después).
      *
-     * @return array<string, scalar>
+     * @return array<string, scalar|null>
      */
     public function snapshot(): array
     {
@@ -58,6 +67,8 @@ final class Product
             'name' => $this->name,
             'brand' => $this->brand,
             'price' => $this->price->amount(),
+            // Nombre del archivo (aleatorio): la bitácora muestra si la foto cambió sin exponer rutas
+            'photo' => $this->photoPath === null ? null : basename($this->photoPath),
         ];
     }
 
@@ -94,6 +105,11 @@ final class Product
     public function updatedAt(): DateTimeImmutable
     {
         return $this->updatedAt;
+    }
+
+    public function photoPath(): ?string
+    {
+        return $this->photoPath;
     }
 
     private static function cleanName(string $name): string

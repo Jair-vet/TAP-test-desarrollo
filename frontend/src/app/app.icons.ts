@@ -1,19 +1,15 @@
 import {
-  LucideArrowDown,
   LucideArrowRight,
-  LucideArrowUp,
-  LucideArrowUpDown,
-  LucideBadgeCheck,
   LucideBookOpen,
   LucideCalendar,
   LucideCamera,
-  LucideChevronDown,
   LucideChevronLeft,
   LucideChevronRight,
   LucideChevronsLeft,
   LucideChevronsRight,
   LucideCircleCheck,
   LucideCircleExclamationPoint,
+  LucideCircleUserRound,
   LucideCircleX,
   LucideClock,
   LucideCopy,
@@ -22,15 +18,14 @@ import {
   LucideEyeOff,
   LucideFileSpreadsheet,
   LucideFileText,
-  LucideFingerprintPattern,
+  LucideFunnel,
   LucideHash,
-  LucideHouse,
+  LucideImageOff,
   LucideInbox,
   LucideInfo,
   LucideKeyRound,
   LucideLayers,
   LucideLayoutDashboard,
-  LucideListChecks,
   LucideLoader,
   LucideLock,
   LucideLogOut,
@@ -46,16 +41,14 @@ import {
   LucideRotateCcwClock,
   LucideScrollText,
   LucideSearch,
-  LucideShield,
   LucideShieldCheck,
   LucideShieldOff,
   LucideSmartphone,
-  LucideSparkles,
   LucideSun,
   LucideTag,
   LucideTrash,
   LucideTriangleExclamationPoint,
-  LucideUpload,
+  LucideUndo2,
   LucideUserCog,
   LucideUserRound,
   LucideUsers,
@@ -63,19 +56,19 @@ import {
 } from '@lucide/angular';
 
 /**
- * Íconos registrados (solo estos entran al bundle: tree-shaking).
+ * Íconos registrados (solo estos entran al bundle: tree-shaking). Cada uno pesa
+ * ~2.8 kB en el bundle inicial: registra solo los que se usan (hay que revisar con
+ * una búsqueda antes de agregar o quitar; el presupuesto de Angular avisa si crece).
  * Nombre a usar en <app-icon name="...">: el nombre kebab-case de Lucide
  * (ej. LucideTrash → "trash", alias "trash-2").
  */
 export const APP_ICONS = [
-  LucideArrowDown, LucideArrowRight, LucideArrowUp, LucideArrowUpDown, LucideBadgeCheck, LucideBookOpen, LucideCalendar,
-  LucideCamera, LucideChevronDown, LucideChevronLeft, LucideChevronRight, LucideChevronsLeft, LucideChevronsRight,
-  LucideCircleCheck, LucideCircleExclamationPoint, LucideCircleX, LucideClock, LucideCopy, LucideDownload,
-  LucideEye, LucideEyeOff, LucideFileSpreadsheet, LucideFileText, LucideFingerprintPattern, LucideHash,
-  LucideHouse, LucideInbox, LucideInfo, LucideKeyRound, LucideLayers, LucideLayoutDashboard, LucideListChecks,
-  LucideLoader, LucideLock, LucideLogOut, LucideMail, LucideMenu, LucideMoon, LucidePackage, LucidePencil,
-  LucidePhone, LucidePlus, LucideQrCode, LucideRefreshCw, LucideRotateCcwClock, LucideScrollText, LucideSearch,
-  LucideShield, LucideShieldCheck, LucideShieldOff, LucideSmartphone, LucideSparkles, LucideSun, LucideTag,
-  LucideTrash, LucideTriangleExclamationPoint, LucideUpload, LucideUserCog, LucideUserRound, LucideUsers,
-  LucideX,
+  LucideArrowRight, LucideBookOpen, LucideCalendar, LucideCamera, LucideChevronLeft, LucideChevronRight,
+  LucideChevronsLeft, LucideChevronsRight, LucideCircleCheck, LucideCircleExclamationPoint, LucideCircleUserRound,
+  LucideCircleX, LucideClock, LucideCopy, LucideDownload, LucideEye, LucideEyeOff, LucideFileSpreadsheet,
+  LucideFileText, LucideFunnel, LucideHash, LucideImageOff, LucideInbox, LucideInfo, LucideKeyRound, LucideLayers,
+  LucideLayoutDashboard, LucideLoader, LucideLock, LucideLogOut, LucideMail, LucideMenu, LucideMoon, LucidePackage,
+  LucidePencil, LucidePhone, LucidePlus, LucideQrCode, LucideRefreshCw, LucideRotateCcwClock, LucideScrollText,
+  LucideSearch, LucideShieldCheck, LucideShieldOff, LucideSmartphone, LucideSun, LucideTag, LucideTrash,
+  LucideTriangleExclamationPoint, LucideUndo2, LucideUserCog, LucideUserRound, LucideUsers, LucideX,
 ];

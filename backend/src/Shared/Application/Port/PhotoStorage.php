@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tap\IdentityAccess\Application\Port;
+namespace Tap\Shared\Application\Port;
 
 /**
- * Almacenamiento de fotos de perfil. Hoy: disco local re-codificando a WebP.
- * Mañana: S3/Azure Blob implementando esta misma interfaz.
+ * Almacenamiento de imágenes (fotos de usuarios y de productos).
+ * Hoy: disco local re-codificando a WebP. Mañana: S3/Azure Blob implementando
+ * esta misma interfaz, sin tocar los casos de uso.
  */
 interface PhotoStorage
 {

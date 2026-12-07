@@ -90,4 +90,25 @@ final class UserProfileApiTest extends ApiTestCase
             'sections' => [['section' => 'products', 'actions' => ['view']]],
         ])->assertStatus(422)->assertJsonValidationErrors(['name', 'description']);
     }
+
+    public function test_detalle_del_perfil_muestra_sus_usuarios_solo_a_quien_puede_verlos(): void
+    {
+        $this->admin();
+        $this->makeUser('ana@tap.test', [['products', ['view']]]);
+        // Usuario que puede ver perfiles pero NO usuarios
+        $this->makeUser('perfiles@tap.test', [['profiles', ['view']]]);
+
+        $adminToken = $this->tokenFor('admin@tap.test');
+        $profileId = (string) $this->withToken($adminToken)->getJson('/api/v1/users?search=ana')->json('data.0.id');
+        $profileId = (string) $this->withToken($adminToken)->getJson("/api/v1/users/{$profileId}")->json('data.profiles.0.id');
+
+        $detail = $this->withToken($adminToken)->getJson("/api/v1/profiles/{$profileId}")->assertOk();
+        self::assertSame(1, $detail->json('data.users_count'));
+        self::assertSame('ana@tap.test', $detail->json('data.users.0.email'));
+        self::assertArrayHasKey('photo_url', $detail->json('data.users.0'));
+
+        $limited = $this->withToken($this->tokenFor('perfiles@tap.test'))->getJson("/api/v1/profiles/{$profileId}")->assertOk();
+        self::assertSame(1, $limited->json('data.users_count'));
+        self::assertSame([], $limited->json('data.users'));
+    }
 }

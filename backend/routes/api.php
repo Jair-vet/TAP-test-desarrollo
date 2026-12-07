@@ -9,7 +9,8 @@ declare(strict_types=1);
 | Mapa rápido:
 |   Públicas ............ /health, /auth/login, /auth/two-factor/challenge,
 |                         /auth/refresh, /auth/logout, /auth/forgot-password,
-|                         /media/users/{id}/photo (URL firmada),
+|                         /media/users/{id}/photo y /media/products/{id}/photo
+|                         (URL firmada),
 |                         /mailbox/* (acceso a la bandeja de correos de prueba)
 |   Autenticadas ........ /auth/me, /auth/password, /auth/two-factor/*
 |   Autenticadas + listas + permiso por sección:
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 use MongoDB\Laravel\Connection;
 use Tap\Audit\Infrastructure\Http\AuditController;
 use Tap\Catalog\Infrastructure\Http\ProductController;
+use Tap\Catalog\Infrastructure\Http\ProductMediaController;
 use Tap\IdentityAccess\Infrastructure\Http\Controllers\AuthController;
 use Tap\IdentityAccess\Infrastructure\Http\Controllers\MediaController;
 use Tap\IdentityAccess\Infrastructure\Http\Controllers\ProfileController;
@@ -73,6 +75,9 @@ Route::prefix('mailbox')->name('mailbox.')->controller(MailboxController::class)
 Route::get('media/users/{id}/photo', [MediaController::class, 'userPhoto'])
     ->where('id', $objectId)
     ->name('media.user-photo');
+Route::get('media/products/{id}/photo', [ProductMediaController::class, 'photo'])
+    ->where('id', $objectId)
+    ->name('media.product-photo');
 
 // ----------------------------------------------------------- autenticadas
 Route::middleware(['auth.jwt', 'throttle:api'])->group(function () use ($objectId) {

@@ -14,9 +14,21 @@ import { Product } from './products.api';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-modal [title]="p.name" [subtitle]="p.brand" icon="package">
-      <div class="mb-5 rounded-2xl bg-gradient-to-br from-ink-950 to-ink-800 p-5 text-white">
-        <p class="text-xs uppercase tracking-[0.18em] text-zinc-400">Precio</p>
-        <p class="mt-1 text-3xl font-bold tabular-nums text-brand-400">{{ p.price | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</p>
+      <div class="mb-5 flex items-center gap-5 rounded-2xl bg-gradient-to-br from-ink-950 to-ink-800 p-5 text-white">
+        @if (p.photo_url) {
+          <img [src]="p.photo_url" [alt]="'Foto de ' + p.name" class="h-28 w-28 shrink-0 rounded-2xl object-cover ring-4 ring-brand-400/30 animate-scale-in" />
+        } @else {
+          <div class="grid h-28 w-28 shrink-0 place-items-center rounded-2xl bg-white/[0.06] text-zinc-500 ring-1 ring-white/10" aria-hidden="true">
+            <app-icon name="image-off" [size]="34" />
+          </div>
+        }
+        <div class="min-w-0">
+          <p class="text-xs uppercase tracking-[0.18em] text-zinc-400">Precio</p>
+          <p class="mt-1 text-3xl font-bold tabular-nums text-brand-400">{{ p.price | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</p>
+          @if (!p.photo_url) {
+            <p class="mt-2 text-xs text-zinc-400">Este producto aún no tiene foto.</p>
+          }
+        </div>
       </div>
       <dl class="grid grid-cols-2 gap-4 text-sm">
         <div class="rounded-xl border border-zinc-200 p-3 dark:border-white/[0.06]">

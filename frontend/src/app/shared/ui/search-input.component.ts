@@ -9,8 +9,10 @@ import { IconComponent } from './icon.component';
   selector: 'app-search-input',
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Ancho: 24rem en pantallas medianas, o todo el espacio disponible con [fill]="true"
+  host: { '[class]': "fill() ? 'block w-full' : 'block w-full sm:w-96'" },
   template: `
-    <label class="group relative block w-full sm:w-80">
+    <label class="group relative block w-full">
       <span class="sr-only">{{ placeholder() }}</span>
       <app-icon name="search" [size]="17"
         class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 transition-colors group-focus-within:text-brand-600" />
@@ -35,4 +37,6 @@ import { IconComponent } from './icon.component';
 export class SearchInputComponent {
   readonly value = model('');
   readonly placeholder = input('Buscar…');
+  /** Ocupa todo el ancho disponible (útil en barras con filtros). */
+  readonly fill = input(false);
 }

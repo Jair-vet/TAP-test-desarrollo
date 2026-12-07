@@ -64,6 +64,14 @@
       "value": ""
     },
     {
+      "key": "photoProductId",
+      "value": ""
+    },
+    {
+      "key": "productPhotoPath",
+      "value": ""
+    },
+    {
       "key": "mailboxPassword",
       "value": ""
     }
@@ -1611,6 +1619,229 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Crear con foto (multipart)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const id = pm.response.json().data?.id;",
+                  "pm.test('Devuelve el id creado', () => pm.expect(id).to.match(/^[a-f0-9]{24}$/));",
+                  "pm.collectionVariables.set('photoProductId', id);",
+                  "const url = pm.response.json().data.photo_url;",
+                  "pm.test('Devuelve la URL firmada de la foto', () => pm.expect(url).to.match(/^\\/api\\/v1\\/media\\/products\\/[a-f0-9]{24}\\/photo\\?f=/));",
+                  "pm.collectionVariables.set('productPhotoPath', url.replace('/api/v1/', ''));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "La foto es opcional: JPG, PNG o WebP, máx. 2 MB, mín. 64x64. Se re-codifica a WebP y se sirve con URL firmada (`photo_url`).",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Casco con foto",
+                  "type": "text"
+                },
+                {
+                  "key": "brand",
+                  "value": "MSA",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "349.90",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "foto-ejemplo.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ver la foto (URL firmada, sin token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Archivo image/webp', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('image/webp'));",
+                  "pm.test('Archivo no vacío', () => pm.expect(pm.response.responseSize).to.be.above(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "La URL de `photo_url` no necesita token (el <img> no puede mandarlo): la protege una firma HMAC con expiración.",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/{{productPhotoPath}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{productPhotoPath}}"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Quitar la foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Queda sin foto', () => pm.expect(pm.response.json().data.photo_url).to.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Casco con foto\",\n  \"brand\": \"MSA\",\n  \"price\": 349.9,\n  \"remove_photo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{photoProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{photoProductId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "La URL vieja ya no sirve (debe dar 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/{{productPhotoPath}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{productPhotoPath}}"
+              ],
+              "query": []
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar el producto con foto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{photoProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{photoProductId}}"
+              ],
+              "query": []
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -1877,7 +2108,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Muestra las secciones del perfil', () => pm.expect(pm.response.json().data.sections).to.have.lengthOf(2));"
+                  "pm.test('Muestra las secciones del perfil', () => pm.expect(pm.response.json().data.sections).to.have.lengthOf(2));",
+                  "pm.test('Trae los usuarios con el perfil (con foto)', () => pm.expect(pm.response.json().data.users).to.be.an('array'));"
                 ]
               }
             }

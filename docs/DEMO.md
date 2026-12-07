@@ -25,7 +25,12 @@ Ten abiertos: el sistema, `/docs/` (Swagger), `/mail/` (Mailpit; entra por `/cor
    de bienvenida con la contraseña; detalle con perfiles.
 5. **Perfiles**: crea uno marcando acciones (marcar "Eliminar" marca "Consultar" sola); intenta borrar un
    perfil asignado → 409.
-6. **Bitácora**: abre la edición del producto → "información anterior vs actual" resaltada.
+6. **Bitácora**: abre la edición del producto → "información anterior vs actual" resaltada; filtra por evento y
+   usa *Limpiar filtros*.
+7. **Foto de producto**: *Nuevo producto* → arrastra una imagen → aparece en la tabla y en el detalle; edítalo y usa
+   *Quitar imagen* / *Deshacer*. La notificación trae la foto, el código y el botón *Ver producto*.
+8. **Mi perfil**: clic en tu usuario (arriba a la derecha) → datos, perfiles, permisos por sección y seguridad.
+9. **Perfiles**: abre el detalle de un perfil → al final, los usuarios que lo tienen, con su foto.
 
 ## 3. Seguridad (4 min)
 1. **2FA**: Seguridad → Activar → escanear QR con el celular → códigos de respaldo → cerrar sesión →
@@ -43,8 +48,8 @@ Ten abiertos: el sistema, `/docs/` (Swagger), `/mail/` (Mailpit; entra por `/cor
 3. `make test-perf`: k6 (0 % errores, p95 ≈ 13 ms) y Lighthouse (100 / 100 / 96).
 
 ## 5. Calidad (2 min)
-- `make test` (o la pestaña Actions de GitHub): Pint PSR-12, Larastan nivel 6, 77 pruebas PHPUnit, ESLint,
-  54 pruebas Jasmine, build y la colección de Postman con Newman (44 peticiones, 87 aserciones).
+- `make test` (o la pestaña Actions de GitHub): Pint PSR-12, Larastan nivel 6, 83 pruebas PHPUnit, ESLint,
+  65 pruebas Jasmine, build y la colección de Postman con Newman (49 peticiones, 98 aserciones).
 - `ProductServiceTest`: pruebas del caso de uso **sin base de datos** gracias a los puertos.
 
 ---

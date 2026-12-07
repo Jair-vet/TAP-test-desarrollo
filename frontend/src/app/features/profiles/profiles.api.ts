@@ -19,8 +19,19 @@ export interface Profile {
   description: string | null;
   sections: ProfileSection[];
   users_count?: number;
+  /** Solo en el detalle (y si puedes ver usuarios): quiénes tienen el perfil, con su foto. */
+  users?: ProfileUser[];
   created_at: string;
   updated_at: string;
+}
+
+/** Usuario que tiene el perfil (detalle del perfil). */
+export interface ProfileUser {
+  id: string;
+  code: string;
+  email: string;
+  name: string;
+  photo_url: string | null;
 }
 
 export interface SectionCatalogItem {

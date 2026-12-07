@@ -13,14 +13,17 @@ use Tap\IdentityAccess\Infrastructure\Http\Requests\ProfileExportRequest;
 use Tap\IdentityAccess\Infrastructure\Http\Requests\ProfileListRequest;
 use Tap\IdentityAccess\Infrastructure\Http\Requests\ProfileRequest;
 use Tap\IdentityAccess\Infrastructure\Http\Resources\ProfilePresenter;
+use Tap\IdentityAccess\Infrastructure\Http\Resources\UserPresenter;
 use Tap\Shared\Infrastructure\Http\RequestContext;
 use Tap\Shared\Infrastructure\Http\Responses\ApiResponse;
 
 /** CRUD de perfiles (prefijo /api/v1/profiles) + catálogo de secciones. */
 final class ProfileController
 {
-    public function __construct(private readonly ProfileService $service)
-    {
+    public function __construct(
+        private readonly ProfileService $service,
+        private readonly UserPresenter $users,
+    ) {
     }
 
     /** GET /profiles */
@@ -49,12 +52,19 @@ final class ProfileController
         return ApiResponse::data(ProfilePresenter::toArray($profile, 0), 201);
     }
 
-    /** GET /profiles/{id} — detalle (modal): código, nombre, fecha, secciones */
-    public function show(string $id): JsonResponse
+    /**
+     * GET /profiles/{id} — detalle (modal): código, nombre, fecha, secciones y
+     * los usuarios que tienen el perfil (con foto). La lista de usuarios solo se
+     * entrega a quien puede ver usuarios (mínimo privilegio); los demás ven el total.
+     */
+    public function show(Request $request, string $id): JsonResponse
     {
         $detail = $this->service->detail($id);
+        $canSeeUsers = RequestContext::user($request)->can('users', 'view');
 
-        return ApiResponse::data(ProfilePresenter::toArray($detail['profile'], $detail['users_count']));
+        return ApiResponse::data(ProfilePresenter::toArray($detail['profile'], $detail['users_count']) + [
+            'users' => $canSeeUsers ? array_map($this->users->summary(...), $detail['users']) : [],
+        ]);
     }
 
     /** PUT /profiles/{id} */

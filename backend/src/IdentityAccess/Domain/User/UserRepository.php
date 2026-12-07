@@ -34,5 +34,12 @@ interface UserRepository
 
     public function countWithProfile(string $profileId): int;
 
+    /**
+     * Usuarios que tienen el perfil (por nombre), hasta $limit. Para el detalle del perfil.
+     *
+     * @return list<User>
+     */
+    public function findWithProfile(string $profileId, int $limit): array;
+
     public function count(): int;
 }

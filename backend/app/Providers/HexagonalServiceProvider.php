@@ -16,7 +16,6 @@ use Tap\Catalog\Infrastructure\Persistence\MongoProductRepository;
 use Tap\IdentityAccess\Application\Port\CredentialsNotifier;
 use Tap\IdentityAccess\Application\Port\PasswordGenerator;
 use Tap\IdentityAccess\Application\Port\PasswordHasher;
-use Tap\IdentityAccess\Application\Port\PhotoStorage;
 use Tap\IdentityAccess\Application\Port\SecretCipher;
 use Tap\IdentityAccess\Application\Port\TokenRevocationList;
 use Tap\IdentityAccess\Application\Port\TokenService;
@@ -39,10 +38,9 @@ use Tap\IdentityAccess\Infrastructure\Security\LaravelPasswordHasher;
 use Tap\IdentityAccess\Infrastructure\Security\LaravelSecretCipher;
 use Tap\IdentityAccess\Infrastructure\Security\RedisTokenRevocationList;
 use Tap\IdentityAccess\Infrastructure\Security\SecurePasswordGenerator;
-use Tap\IdentityAccess\Infrastructure\Storage\LocalPhotoStorage;
-use Tap\IdentityAccess\Infrastructure\Storage\MediaUrlSigner;
 use Tap\Shared\Application\Port\AuditTrail;
 use Tap\Shared\Application\Port\Clock;
+use Tap\Shared\Application\Port\PhotoStorage;
 use Tap\Shared\Application\Port\QueryCache;
 use Tap\Shared\Application\Port\SequenceGenerator;
 use Tap\Shared\Application\Port\TabularExporter;
@@ -51,6 +49,8 @@ use Tap\Shared\Infrastructure\Clock\SystemClock;
 use Tap\Shared\Infrastructure\Export\TabularFileExporter;
 use Tap\Shared\Infrastructure\Observability\MongoCommandMetrics;
 use Tap\Shared\Infrastructure\Persistence\Mongo\MongoSequenceGenerator;
+use Tap\Shared\Infrastructure\Storage\LocalPhotoStorage;
+use Tap\Shared\Infrastructure\Storage\MediaUrlSigner;
 use Tap\Support\Infrastructure\Http\MailboxPass;
 
 /**

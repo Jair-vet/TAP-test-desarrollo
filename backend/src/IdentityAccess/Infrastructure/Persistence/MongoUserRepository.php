@@ -161,6 +161,22 @@ final class MongoUserRepository implements UserRepository
         return $this->collection->countDocuments(['profile_ids' => Mongo::objectId($profileId, 'Perfil')]);
     }
 
+    public function findWithProfile(string $profileId, int $limit): array
+    {
+        // Índice multikey `profile_ids`: solo lee los usuarios de ese perfil
+        $users = [];
+        foreach ($this->collection->find(['profile_ids' => Mongo::objectId($profileId, 'Perfil')], [
+            'sort' => ['name' => 1],
+            'limit' => $limit,
+            'projection' => self::LIST_PROJECTION,
+            'typeMap' => self::typeMap(),
+        ]) as $doc) {
+            $users[] = $this->hydrate($doc);
+        }
+
+        return $users;
+    }
+
     public function count(): int
     {
         return $this->collection->estimatedDocumentCount();

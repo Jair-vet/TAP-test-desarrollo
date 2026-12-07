@@ -11,6 +11,7 @@ use Tap\IdentityAccess\Domain\Profile\Profile;
 use Tap\IdentityAccess\Domain\Profile\ProfileRepository;
 use Tap\IdentityAccess\Domain\Profile\Section;
 use Tap\IdentityAccess\Domain\Profile\SectionAccess;
+use Tap\IdentityAccess\Domain\User\User;
 use Tap\IdentityAccess\Domain\User\UserRepository;
 use Tap\Shared\Application\Actor;
 use Tap\Shared\Application\Export\ExportDocument;
@@ -106,14 +107,24 @@ final class ProfileService
         return $this->profiles->find($id) ?? throw NotFound::entity('Perfil', $id);
     }
 
+    /** Usuarios que se muestran (con foto) en el detalle del perfil. */
+    public const DETAIL_USERS = 12;
+
     /**
-     * @return array{profile: Profile, users_count: int}
+     * Detalle del perfil: el perfil, cuántos usuarios lo tienen y los primeros
+     * DETAIL_USERS (por nombre) para mostrarlos con su foto.
+     *
+     * @return array{profile: Profile, users_count: int, users: list<User>}
      */
     public function detail(string $id): array
     {
         $profile = $this->get($id);
 
-        return ['profile' => $profile, 'users_count' => $this->users->countWithProfile($profile->id())];
+        return [
+            'profile' => $profile,
+            'users_count' => $this->users->countWithProfile($profile->id()),
+            'users' => $this->users->findWithProfile($profile->id(), self::DETAIL_USERS),
+        ];
     }
 
     /** @return Page<Profile> */

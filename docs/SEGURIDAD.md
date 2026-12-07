@@ -51,12 +51,20 @@ MongoDB no usa SQL, pero tiene su equivalente: **inyección de operadores** (`{"
 | 3. Adaptador Mongo | Filtros construidos como arreglos PHP tipados; IDs validados como ObjectId de 24 hex; la búsqueda **no usa expresiones regulares**: el texto se parte en palabras normalizadas que se comparan por igualdad contra el índice `search_tokens`; orden solo de una **lista blanca** | `ProductApiTest::test_orden_fuera_de_lista_blanca_y_busqueda_con_regex`, `SearchEngineTest` |
 | 4. Base de datos | Usuario `tap_app` sin privilegios fuera de su BD; `$jsonSchema` estricto; sin `$where`/JS | migración, `init-app-user.js` |
 
-## 5. Archivos subidos (foto de perfil)
+## 5. Archivos subidos (fotos de usuarios y de productos)
 
 Validación de tipo MIME real + extensión + dimensiones + tamaño (2 MB); la imagen se **decodifica y
 re-codifica** a WebP 512×512 con GD (elimina EXIF/GPS, scripts embebidos y archivos políglota); nombre
 aleatorio de 128 bits; almacenada **fuera** de la carpeta pública; servida solo con **URL firmada HMAC**
 con expiración y `Content-Security-Policy: default-src 'none'`. Rutas validadas contra *path traversal*.
+
+Las fotos de productos usan exactamente el mismo mecanismo (`Shared/Infrastructure/Storage`). La firma incluye
+el **tipo** de registro: una URL de foto de usuario no sirve para un producto ni al revés (probado en
+`ProductApiTest`). Al reemplazar o quitar una foto, el archivo anterior se borra solo después de guardar el
+cambio, y si el guardado falla se borra la nueva: no quedan archivos huérfanos.
+
+**Mínimo privilegio en el detalle del perfil:** la lista de usuarios que tienen un perfil (con nombre, correo y
+foto) solo se entrega a quien además puede ver usuarios (`users:view`); los demás solo ven el total.
 
 ## 6. Cabeceras y transporte
 
