@@ -65,7 +65,7 @@ Para apagar: `make down` (conserva los datos). Para empezar de cero: `make reset
 | Quiero revisar… | Comando o lugar | Qué debe pasar |
 |---|---|---|
 | Todo el pipeline, como en GitHub Actions | `make ci` | Construye imágenes, levanta el stack y corre backend, frontend, Postman, rendimiento y auditoría. Termina con `✔ CI local completo` |
-| Backend: PSR-12 + análisis estático + pruebas | `make test-back` | Pint sin cambios, Larastan `[OK] No errors`, PHPUnit **83 pruebas (1 232 aserciones) en verde**, incluidas las reglas de escalabilidad (0 COLLSCAN, sin N+1, límite por usuario) |
+| Backend: PSR-12 + análisis estático + pruebas | `make test-back` | Pint sin cambios, Larastan `[OK] No errors`, PHPUnit **88 pruebas (1 249 aserciones) en verde**, incluidas las reglas de escalabilidad (0 COLLSCAN, sin N+1, límite por usuario) |
 | Frontend: convenciones Angular + pruebas + build | `make test-front` | ESLint `All files pass linting`, Karma **65 pruebas en verde**, build de producción |
 | API documentada en Postman (automático) | `make test-api` | Newman corre la colección: **49 peticiones, 98 aserciones, 0 fallos**; reporte en `reports/newman.xml` |
 | Rendimiento (presupuestos) | `make test-perf` | k6: **0 % errores, p95 ≈ 13 ms** (presupuesto 300 ms) · Lighthouse: **100 rendimiento, 100 accesibilidad, 96 buenas prácticas**. Ver [docs/RENDIMIENTO.md](docs/RENDIMIENTO.md) |
@@ -128,7 +128,7 @@ Guion de la demostración: [docs/DEMO.md](docs/DEMO.md).
 | Accesos solo a secciones del perfil | Backend: middleware `permission:{sección},{acción}` · Frontend: guards + `*appCan` |
 | Cifrado de contraseñas y validaciones | **Argon2id** · FormRequests + Value Objects del dominio + validación en Angular |
 | Bitácora (información anterior vs actual) | Colección `audit_logs` con `before`/`after`/`changes` · pantalla **Bitácora** con comparación |
-| Extras: CI/CD y pruebas | GitHub Actions: CI (`ci.yml`, 5 jobs) + CD (`cd.yml`, imágenes multi-arquitectura en ghcr.io) · **83 PHPUnit** + **65 Jasmine** + **98 aserciones Postman** + k6 + Lighthouse ([CI-CD.md](docs/CI-CD.md)) |
+| Extras: CI/CD y pruebas | GitHub Actions: CI (`ci.yml`, 5 jobs) + CD (`cd.yml`, imágenes multi-arquitectura en ghcr.io) · **88 PHPUnit** + **65 Jasmine** + **98 aserciones Postman** + k6 + Lighthouse ([CI-CD.md](docs/CI-CD.md)) |
 | Extras: experiencia de uso | Panel **Mi perfil** (clic en tu usuario del header), notificaciones con el código y la foto del registro y botón *Ver*, selector de imagen con *Cambiar* / *Quitar*, tema claro/oscuro en todo el layout |
 | Extras: buscador y rendimiento | Motor de búsqueda por prefijos con índice en MongoDB · métricas `Server-Timing` · reglas de escalabilidad y presupuestos automáticos ([RENDIMIENTO.md](docs/RENDIMIENTO.md)) |
 | URL del sistema funcionando | http://localhost:8080 (servidor local, permitido por el examen); opcional `make public` para una URL HTTPS temporal |

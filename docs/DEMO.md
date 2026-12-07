@@ -48,7 +48,7 @@ Ten abiertos: el sistema, `/docs/` (Swagger), `/mail/` (Mailpit; entra por `/cor
 3. `make test-perf`: k6 (0 % errores, p95 ≈ 13 ms) y Lighthouse (100 / 100 / 96).
 
 ## 5. Calidad (2 min)
-- `make test` (o la pestaña Actions de GitHub): Pint PSR-12, Larastan nivel 6, 83 pruebas PHPUnit, ESLint,
+- `make test` (o la pestaña Actions de GitHub): Pint PSR-12, Larastan nivel 6, 88 pruebas PHPUnit, ESLint,
   65 pruebas Jasmine, build y la colección de Postman con Newman (49 peticiones, 98 aserciones).
 - `ProductServiceTest`: pruebas del caso de uso **sin base de datos** gracias a los puertos.
 

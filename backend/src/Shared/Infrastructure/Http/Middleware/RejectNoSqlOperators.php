@@ -16,7 +16,11 @@ use Symfony\Component\HttpFoundation\Response;
  * El ataque clásico es mandar `{"email": {"$ne": null}, "password": {"$gt": ""}}`
  * o `?search[$regex]=.*` para que el valor llegue como OPERADOR a la consulta.
  * Este middleware rechaza con 400 cualquier llave que empiece con `$`, que
- * contenga `.` en posición de operador o bytes nulos, en query, body y JSON.
+ * contenga bytes nulos o que esté VACÍA, en query, body y JSON.
+ *
+ * Las llaves vacías (`{"sections": {"": {...}}}`) se rechazan porque Laravel 11
+ * no aplica las reglas `campo.*` a ese elemento (GHSA-cq3g-fj94-c8p3): pasaría
+ * sin validar. Ninguna entrada legítima de la API usa una llave vacía.
  *
  * Es la primera capa; la segunda es la validación estricta de tipos
  * (FormRequest con 'string') y la tercera el adaptador Mongo, que nunca pasa
@@ -56,7 +60,7 @@ final class RejectNoSqlOperators
         }
 
         foreach ($data as $key => $value) {
-            if (is_string($key) && (str_starts_with($key, '$') || str_contains($key, "\0"))) {
+            if (is_string($key) && ($key === '' || str_starts_with($key, '$') || str_contains($key, "\0"))) {
                 return true;
             }
 

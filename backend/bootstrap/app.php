@@ -14,6 +14,7 @@ use Tap\Shared\Infrastructure\Http\ApiExceptionRenderer;
 use Tap\Shared\Infrastructure\Http\Middleware\AssignRequestId;
 use Tap\Shared\Infrastructure\Http\Middleware\ForceJsonResponse;
 use Tap\Shared\Infrastructure\Http\Middleware\HttpCacheHeaders;
+use Tap\Shared\Infrastructure\Http\Middleware\LimitInputComplexity;
 use Tap\Shared\Infrastructure\Http\Middleware\RecordRequestMetrics;
 use Tap\Shared\Infrastructure\Http\Middleware\RejectNoSqlOperators;
 
@@ -30,6 +31,10 @@ return Application::configure(basePath: dirname(__DIR__))
             at: ['172.16.0.0/12', '10.0.0.0/8', '192.168.0.0/16', '127.0.0.1'],
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT,
         );
+
+        // Global y PRIMERO: corta entradas absurdamente grandes/complejas antes de que
+        // TrimStrings y ConvertEmptyStringsToNull las recorran (GHSA-8h64-cpq2-9h2g)
+        $middleware->prepend(LimitInputComplexity::class);
 
         // Orden de ejecución en /api: id → métricas → JSON → anti-inyección NoSQL → cabeceras/ETag
         $middleware->api(prepend: [

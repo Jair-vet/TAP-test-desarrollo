@@ -82,9 +82,14 @@ final class ProductRequest extends FormRequest
         );
     }
 
+    /**
+     * Ruta temporal de la foto subida, tomada de los datos VALIDADOS: si un campo
+     * de texto vacío con el mismo nombre "tapara" al archivo durante la validación
+     * (GHSA-hxc4-wvjf-r59p), aquí no llega ningún archivo sin validar.
+     */
     private function photoPath(): ?string
     {
-        $file = $this->file('photo');
+        $file = $this->safe()->offsetExists('photo') ? $this->validated('photo') : null;
 
         return $file instanceof UploadedFile ? $file->getRealPath() ?: null : null;
     }

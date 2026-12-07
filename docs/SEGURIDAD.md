@@ -102,6 +102,21 @@ corregidos solo en 12.x/13.x. El examen exige Laravel 11, así que cada uno se m
 > (una desde la base de avisos de Packagist, `PKSA-3r5d-mb8f-1qw9`, y otra desde GitHub, `CVE-2026-48019`).
 > Son los mismos 4 problemas de la tabla.
 
+**Avisos publicados en diciembre de 2026.** Entre el 27-nov y el 7-dic Laravel publicó 22 avisos más (todos
+corregidos solo en 12.x/13.x). El job `security` los detectó y frenó el pipeline, como debe. Se revisó cada uno:
+
+| Avisos | ¿Aplica? | Qué se hizo |
+|---|---|---|
+| GHSA-8h64-cpq2-9h2g — DoS con un JSON de ~600 KB (una llave enorme con miles de elementos agota CPU en `TrimStrings`) | **Sí** | Middleware **global** `LimitInputComplexity`, antes que los de Laravel: llaves ≤ 128 bytes, ≤ 5 000 valores, ≤ 16 niveles → 413 |
+| GHSA-cq3g-fj94-c8p3 — una llave vacía (`{"sections": {"": …}}`) se salta las reglas `campo.*` | **Sí** | `RejectNoSqlOperators` rechaza llaves vacías → 400 |
+| GHSA-cvfq-f547-rv2g — la regla `email` consume mucho CPU con dominios Unicode gigantes | **Sí** | `bail` + `max:150` antes de `email:strict` (el correo largo ni siquiera llega a la regla) |
+| GHSA-hxc4-wvjf-r59p — un campo de texto vacío "tapa" la foto durante la validación | **Sí** | La foto se toma solo de `validated()`; además `LocalPhotoStorage` vuelve a decodificar la imagen |
+| GHSA-559m (TrustProxies), GHSA-f3ph (`sometimes` anidado), GHSA-h2hg (`Rule::in` laxo), GHSA-5xc4 (Markdown cacheado), GHSA-c25c (exponentes en `gt`/`lt` entre campos) | No en la práctica | Proxies configurados explícitamente; `sometimes` solo de primer nivel; `per_page` exige entero antes de `in`; no se usa `withSecuredEncoding` y el nombre no admite símbolos de Markdown; solo se compara contra literales |
+| GHSA-ch34, GHSA-wwq3, GHSA-hmj2, GHSA-6pxv, GHSA-vfxr, GHSA-ww2c, GHSA-cgwv, GHSA-hv67, GHSA-9966, GHSA-gvpq, GHSA-v5ch, GHSA-6rv8, GHSA-h84h | No | Son de piezas que no se usan: `Rule::exists`/`unique`, MySQL, PostgreSQL, Eloquent, Sanctum, Broadcasting, JsonSchema, componentes dinámicos, URLs firmadas de Laravel/Storage, regla `decimal` |
+
+Las cuatro mitigaciones tienen su prueba en `tests/Feature/SecurityHardeningTest.php` (reproducen el ataque).
+Cada excepción quedó escrita con su razón en `backend/composer.json` (`config.audit.ignore`).
+
 **Angular 19** (también exigido por el examen) tiene 11 avisos que solo se corrigen en Angular 20+. Se revisó
 cada uno contra el código y **ninguno aplica** a esta app:
 

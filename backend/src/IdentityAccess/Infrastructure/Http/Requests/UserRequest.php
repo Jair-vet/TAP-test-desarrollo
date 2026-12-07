@@ -39,7 +39,9 @@ final class UserRequest extends FormRequest
         return [
             // Nombre de persona: letras (con acentos), espacios y . ' -
             'name' => ['required', 'string', 'min:3', 'max:120', "regex:/^[\\pL\\pM][\\pL\\pM\\s.'\\-]*$/u"],
-            'email' => ['required', 'string', 'max:150', 'email:strict', 'not_regex:/[\x00-\x1F\x7F]/', 'regex:/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/'],
+            // bail: un correo de más de 150 caracteres se rechaza ANTES de la regla email, que con
+            // dominios Unicode gigantes puede consumir mucho CPU (GHSA-cvfq-f547-rv2g)
+            'email' => ['bail', 'required', 'string', 'max:150', 'email:strict', 'not_regex:/[\x00-\x1F\x7F]/', 'regex:/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/'],
             // phone:INTERNATIONAL → libphonenumber valida longitud real según el país del prefijo
             'phone' => ['nullable', 'string', 'max:25', 'regex:/^\+[1-9][\d\s\-().]{6,22}$/', 'phone:INTERNATIONAL'],
             'photo' => [
@@ -91,9 +93,14 @@ final class UserRequest extends FormRequest
         );
     }
 
+    /**
+     * Ruta temporal de la foto subida, tomada de los datos VALIDADOS: si un campo
+     * de texto vacío con el mismo nombre "tapara" al archivo durante la validación
+     * (GHSA-hxc4-wvjf-r59p), aquí no llega ningún archivo sin validar.
+     */
     public function photoPath(): ?string
     {
-        $file = $this->file('photo');
+        $file = $this->safe()->offsetExists('photo') ? $this->validated('photo') : null;
 
         return $file instanceof UploadedFile && $file->isValid() ? $file->getRealPath() ?: null : null;
     }

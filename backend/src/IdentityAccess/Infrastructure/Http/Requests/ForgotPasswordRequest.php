@@ -24,7 +24,9 @@ final class ForgotPasswordRequest extends FormRequest
         // 'email:strict' + rechazo explícito de caracteres de control (CRLF):
         // mitigación del advisory GHSA-5vg9-5847-vvmq en Laravel 11.
         return [
-            'email' => ['required', 'string', 'max:150', 'email:strict', 'not_regex:/[\x00-\x1F\x7F]/', 'regex:/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/'],
+            // bail: un correo de más de 150 caracteres se rechaza ANTES de la regla email, que con
+            // dominios Unicode gigantes puede consumir mucho CPU (GHSA-cvfq-f547-rv2g)
+            'email' => ['bail', 'required', 'string', 'max:150', 'email:strict', 'not_regex:/[\x00-\x1F\x7F]/', 'regex:/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/'],
         ];
     }
 
